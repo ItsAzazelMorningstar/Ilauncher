@@ -15,6 +15,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val favorites: StateFlow<Set<String>> = repository.favoritesFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, emptySet())
 
+    val hiddenApps: StateFlow<Set<String>> = repository.hiddenFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptySet())
+
     val alignment: StateFlow<String> = repository.alignmentFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, "Center")
 
@@ -30,6 +33,14 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun removeFavorite(packageName: String) = viewModelScope.launch {
         repository.removeFavorite(packageName)
+    }
+
+    fun hideApp(packageName: String) = viewModelScope.launch {
+        repository.hideApp(packageName)
+    }
+
+    fun unhideApp(packageName: String) = viewModelScope.launch {
+        repository.unhideApp(packageName)
     }
 
     fun setAlignment(align: String) = viewModelScope.launch {

@@ -21,4 +21,6 @@
     <string name="swipe_down">Swipe Down</string>
     <string name="swipe_left">Swipe Left</string>
     <string name="swipe_right">Swipe Right</string>
+    <string name="hide_app">Hide App</string>
+    <string name="uninstall_app">Uninstall</string>
 </resources>

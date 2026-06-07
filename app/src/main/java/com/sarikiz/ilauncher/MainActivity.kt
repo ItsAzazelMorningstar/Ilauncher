@@ -37,15 +37,19 @@ class MainActivity : ComponentActivity() {
 
             // Dil değişimi
             val locale = if (language == "tr") Locale("tr") else Locale("en")
-            Locale.setDefault(locale)
-            val configuration = Configuration(LocalConfiguration.current).apply {
-                setLocale(locale)
+            val context = LocalContext.current
+            val config = context.resources.configuration
+            val updatedConfig = remember(config, locale) {
+                Configuration(config).apply { setLocale(locale) }
             }
-            val context = LocalContext.current.createConfigurationContext(configuration)
+
+            LaunchedEffect(language) {
+                Locale.setDefault(locale)
+                context.resources.configuration.setLocale(locale)
+            }
 
             CompositionLocalProvider(
-                LocalContext provides context,
-                LocalConfiguration provides configuration
+                LocalConfiguration provides updatedConfig
             ) {
                 IlauncherTheme(darkTheme = isDark) {
                     Surface(
@@ -68,6 +72,7 @@ fun IlauncherApp(viewModel: LauncherViewModel) {
     
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     val favorites by viewModel.favorites.collectAsState()
+    val hiddenApps by viewModel.hiddenApps.collectAsState()
     val alignment by viewModel.alignment.collectAsState()
     val language by viewModel.language.collectAsState()
 
@@ -77,16 +82,27 @@ fun IlauncherApp(viewModel: LauncherViewModel) {
         }
     }
 
+    // Her dil değişiminde uygulama listesini yenile
+    LaunchedEffect(language) {
+        allApps = AppManager.getInstalledApps(context)
+    }
+
+    // Gizli uygulamaları filtrele
+    val visibleApps = allApps.filter { it.packageName !in hiddenApps }
+    val visibleFavorites = favorites.filter { it !in hiddenApps }
+
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
             HomeScreen(
-                favoritePackages = favorites,
-                allApps = allApps,
+                favoritePackages = visibleFavorites.toSet(),
+                allApps = visibleApps,
                 alignment = alignment,
                 onAppClick = { packageName ->
                     AppManager.launchApp(context, packageName)
                 },
                 onRemoveFavorite = { pkg -> viewModel.removeFavorite(pkg) },
+                onHideApp = { pkg -> viewModel.hideApp(pkg) },
+                onUninstallApp = { pkg -> AppManager.uninstallApp(context, pkg) },
                 onSwipeUp = { navController.navigate("appList") },
                 onSwipeDown = { /* El feneri için eklenecek */ },
                 onSwipeLeft = { navController.navigate("settings") },
@@ -95,13 +111,15 @@ fun IlauncherApp(viewModel: LauncherViewModel) {
         }
         composable("appList") {
             AppListScreen(
-                apps = allApps,
-                favoritePackages = favorites,
+                apps = visibleApps,
+                favoritePackages = visibleFavorites.toSet(),
                 onAppClick = { packageName ->
                     AppManager.launchApp(context, packageName)
                 },
                 onAddFavorite = { pkg -> viewModel.addFavorite(pkg) },
-                onRemoveFavorite = { pkg -> viewModel.removeFavorite(pkg) }
+                onRemoveFavorite = { pkg -> viewModel.removeFavorite(pkg) },
+                onHideApp = { pkg -> viewModel.hideApp(pkg) },
+                onUninstallApp = { pkg -> AppManager.uninstallApp(context, pkg) }
             )
         }
         composable("settings") {
@@ -110,7 +128,7 @@ fun IlauncherApp(viewModel: LauncherViewModel) {
                 language = language,
                 onNavigateToTheme = { navController.navigate("themeSettings") },
                 onNavigateToSwipe = { navController.navigate("swipeSettings") },
-                onFontSelected = { uri -> /* Font yükleme daha sonra eklenecek */ },
+                onFontSelected = { _ -> /* Font yükleme daha sonra eklenecek */ },
                 onAlignmentChange = { align -> viewModel.setAlignment(align) },
                 onLanguageChange = { lang -> viewModel.setLanguage(lang) }
             )

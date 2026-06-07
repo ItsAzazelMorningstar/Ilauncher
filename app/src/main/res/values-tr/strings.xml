@@ -21,4 +21,6 @@
     <string name="swipe_down">Aşağı Kaydır</string>
     <string name="swipe_left">Sola Kaydır</string>
     <string name="swipe_right">Sağa Kaydır</string>
+    <string name="hide_app">Uygulamayı Gizle</string>
+    <string name="uninstall_app">Kaldır</string>
 </resources>

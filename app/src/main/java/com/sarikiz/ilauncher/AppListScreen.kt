@@ -26,6 +26,8 @@ fun AppListScreen(
     onAppClick: (String) -> Unit,
     onAddFavorite: (String) -> Unit,
     onRemoveFavorite: (String) -> Unit,
+    onHideApp: (String) -> Unit,
+    onUninstallApp: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -57,15 +59,38 @@ fun AppListScreen(
         AlertDialog(
             onDismissRequest = { selectedAppForDialog = null },
             title = { Text(app.name) },
-            text = { Text(stringResource(R.string.app_info)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (isFav) onRemoveFavorite(app.packageName) else onAddFavorite(app.packageName)
-                    selectedAppForDialog = null
-                }) {
-                    Text(if (isFav) stringResource(R.string.remove_from_favorites) else stringResource(R.string.add_to_favorites))
+            text = {
+                Column {
+                    TextButton(
+                        onClick = {
+                            if (isFav) onRemoveFavorite(app.packageName) else onAddFavorite(app.packageName)
+                            selectedAppForDialog = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isFav) stringResource(R.string.remove_from_favorites) else stringResource(R.string.add_to_favorites))
+                    }
+                    TextButton(
+                        onClick = {
+                            onHideApp(app.packageName)
+                            selectedAppForDialog = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.hide_app))
+                    }
+                    TextButton(
+                        onClick = {
+                            onUninstallApp(app.packageName)
+                            selectedAppForDialog = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.uninstall_app))
+                    }
                 }
             },
+            confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { selectedAppForDialog = null }) {
                     Text("İptal / Cancel")

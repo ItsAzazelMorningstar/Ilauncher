@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,8 @@ fun HomeScreen(
     alignment: String,
     onAppClick: (String) -> Unit,
     onRemoveFavorite: (String) -> Unit,
+    onHideApp: (String) -> Unit,
+    onUninstallApp: (String) -> Unit,
     onSwipeUp: () -> Unit,
     onSwipeDown: () -> Unit,
     onSwipeLeft: () -> Unit,
@@ -52,18 +55,45 @@ fun HomeScreen(
     }
 
     if (selectedAppForDialog != null) {
+        val app = selectedAppForDialog!!
+        val isFav = app.packageName in favoritePackages
         AlertDialog(
             onDismissRequest = { selectedAppForDialog = null },
-            title = { Text(selectedAppForDialog!!.name) },
-            text = { Text(stringResource(R.string.remove_from_favorites) + "?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onRemoveFavorite(selectedAppForDialog!!.packageName)
-                    selectedAppForDialog = null
-                }) {
-                    Text(stringResource(R.string.remove_from_favorites))
+            title = { Text(app.name) },
+            text = {
+                Column {
+                    if (isFav) {
+                        TextButton(
+                            onClick = {
+                                onRemoveFavorite(app.packageName)
+                                selectedAppForDialog = null
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.remove_from_favorites))
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            onHideApp(app.packageName)
+                            selectedAppForDialog = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.hide_app))
+                    }
+                    TextButton(
+                        onClick = {
+                            onUninstallApp(app.packageName)
+                            selectedAppForDialog = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.uninstall_app))
+                    }
                 }
             },
+            confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { selectedAppForDialog = null }) {
                     Text("İptal / Cancel")
