@@ -1,0 +1,9 @@
+# Gradle geçici dosyaları
+.gradle/
+build/
+app/build/
+
+# Lokal kullanıcı ayarları
+.idea/
+*.iml
+local.properties

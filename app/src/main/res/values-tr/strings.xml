@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Ilauncher</string>
+    <string name="settings">Ayarlar</string>
+    <string name="theme">Tema</string>
+    <string name="swipe_gestures">Kaydırma Hareketleri</string>
+    <string name="text_alignment">Metin Hizalama</string>
+    <string name="language">Dil</string>
+    <string name="font">Yazı Tipi (Font)</string>
+    <string name="system_default">Sistem Varsayılanı</string>
+    <string name="dark">Koyu</string>
+    <string name="light">Açık</string>
+    <string name="left">Sol</string>
+    <string name="center">Orta</string>
+    <string name="right">Sağ</string>
+    <string name="search_apps">Uygulama ara...</string>
+    <string name="no_favorites">Henüz favori eklenmedi</string>
+    <string name="add_to_favorites">Favorilere Ekle</string>
+    <string name="remove_from_favorites">Favorilerden Çıkar</string>
+    <string name="app_info">Uygulama Bilgisi</string>
+    <string name="swipe_up">Yukarı Kaydır</string>
+    <string name="swipe_down">Aşağı Kaydır</string>
+    <string name="swipe_left">Sola Kaydır</string>
+    <string name="swipe_right">Sağa Kaydır</string>
+</resources>
